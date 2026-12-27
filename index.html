@@ -1795,7 +1795,7 @@ const UNIT_RES = {
           ["Mum","No, he can't. But his sister can!","不会，但他姐姐会！"]
         ]}
     ],
-    passage: { title: "My Different Friends", text: "I have two good friends. Tom is tall and strong. He can play basketball very well. Leo is from Australia. He is young and clever. He can play the piano and make a robot. We are different, but we play together every day. My friends are wonderful!",
+    passage: { title: "My Different Friends", text: "I have two good friends. Tom is tall and strong. He can play basketball very well. Leo is from Australia. He is young and clever. He can play the piano and make a robot. We are different, but we play together every day at school and in the park. My friends are wonderful!",
       meta: { place: "At school and in the park", who: "Tom, Leo and I", activity: "play basketball, play the piano and make a robot", items: "a basketball, a piano and a robot", feeling: "We are different but happy together" } }
   },
   "g5a|Unit 2": {
@@ -6307,6 +6307,51 @@ document.addEventListener("DOMContentLoaded", initApp);
     }
     if (page.classList.contains("active")) mount(current);
   }
+})();
+</script>
+<!-- 教师备课工具：本地模板，不发送数据 -->
+<style>
+  #ai4enPrep { width:min(640px,calc(100vw - 32px)); max-height:85vh; overflow:auto; border:0; border-radius:18px; padding:24px; color:#163d43; background:#fff; box-shadow:0 20px 60px #1235; font:15px/1.5 system-ui,sans-serif;  position:fixed; inset:0; margin:auto;}
+  #ai4enPrep::backdrop { background:rgba(0,0,0,.48); }
+  #ai4enPrep input, #ai4enPrep textarea, #ai4enPrep select { display:block; width:100%; margin:4px 0 12px; padding:9px; border:1px solid #8aabab; border-radius:8px; background:#fff; color:#163d43; font:inherit; }
+  #ai4enPrep textarea { resize:vertical; }
+  #ai4enPrep button { padding:9px 14px; margin:4px 8px 4px 0; border:0; border-radius:8px; background:#087d78; color:#fff; cursor:pointer; font:inherit; }
+  #ai4enPrep button:focus-visible, .ai4en-prep-link:focus-visible { outline:3px solid #f4a020; outline-offset:2px; }
+  .ai4en-prep-link { display:block; width:calc(100% - 20px); margin:6px 10px; padding:10px; border:1px solid #b8d9d6; border-radius:10px; background:#e6f5f2; color:#075e5b; text-align:left; font:inherit; cursor:pointer; }
+
+</style>
+<dialog id="ai4enPrep" aria-labelledby="ai4enPrepTitle">
+  <h2 id="ai4enPrepTitle">教师备课小助手</h2>
+  <p>按填写内容生成本地课堂提纲，不调用模型、不上传数据。请结合教材核对并调整；不要输入学生个人信息。</p>
+  <label for="ai4enTopic">册次、单元或主题</label><input id="ai4enTopic" maxlength="80" placeholder="例如：五上 Unit 1 Different friends">
+  <label for="ai4enFocus">重点词句或教学内容</label><textarea id="ai4enFocus" rows="2" maxlength="300" placeholder="例如：What's he like? He's tall and strong."></textarea>
+  <label for="ai4enMinutes">课时</label><select id="ai4enMinutes"><option value="40">40分钟</option><option value="30">30分钟</option></select>
+  <button type="button" id="ai4enBuild">生成备课提纲</button><button type="button" id="ai4enClose">关闭</button>
+  <label for="ai4enResult">提纲（可继续编辑）</label><textarea id="ai4enResult" rows="12" placeholder="生成的提纲会显示在这里"></textarea>
+  <button type="button" id="ai4enSelect">选中提纲</button><span id="ai4enStatus" role="status">选中后可按 Ctrl+C 复制；内容不会自动保存。</span>
+</dialog>
+<script>
+(() => {
+  const get = id => document.getElementById(id);
+  const dialog = get('ai4enPrep');
+  const sidebar = document.querySelector('.sidebar');
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'ai4en-prep-link';
+  open.textContent = '教师备课小助手';
+  if (sidebar) sidebar.insertBefore(open, sidebar.querySelector('.side-unit'));
+  open.addEventListener('click', () => dialog.showModal());
+  get('ai4enClose').addEventListener('click', () => dialog.close());
+  get('ai4enBuild').addEventListener('click', () => {
+    const topic = get('ai4enTopic').value.trim();
+    const focus = get('ai4enFocus').value.trim();
+    if (!topic || !focus) return void (get('ai4enStatus').textContent = '请填写主题和教学内容。');
+    const mins = get('ai4enMinutes').value;
+    const phases = mins === '30' ? ['导入（5分钟）', '呈现（8分钟）', '练习（10分钟）', '总结（7分钟）'] : ['导入（5分钟）', '呈现（10分钟）', '练习（15分钟）', '总结（10分钟）'];
+    get('ai4enResult').value = ['【主题】' + topic, '【课时】' + mins + '分钟', '【目标】理解并尝试运用：' + focus, '【重点】' + focus, '【流程】', phases[0] + '：联系主题，激活已有知识。', phases[1] + '：结合教材呈现重点词句。', phases[2] + '：组织听说练习与交流，观察学习情况。', phases[3] + '：回顾重点并检查理解。', '【课后】结合教材布置练习，记录需要复习的内容。', '提示：提纲仅供参考，请结合学情和教材核对调整。'].join('\n');
+    get('ai4enStatus').textContent = '已生成本地提纲，可编辑后选中复制。';
+  });
+  get('ai4enSelect').addEventListener('click', () => { get('ai4enResult').focus(); get('ai4enResult').select(); get('ai4enStatus').textContent = '已选中，请按 Ctrl+C 复制。'; });
 })();
 </script>
 </body>
